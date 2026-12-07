@@ -1,0 +1,296 @@
+{
+  "2024": {
+    "snapshot_date": "2024-12-31",
+    "markdown_file": "watchlists/2024_shortlist.md",
+    "items": [
+      {
+        "id": "sib_hsbc",
+        "doctrine_title": "Net asset loss / Ponzi payments & Quincecare damages (SIB v HSBC)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2022] UKSC 34"
+        ],
+        "baseline_raw_score": 31.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "brownlie",
+        "doctrine_title": "Tort jurisdiction gateway & presumption of similarity of foreign law (FS Cairo v Brownlie)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2021] UKSC 45"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "halliburton",
+        "doctrine_title": "Arbitrator disclosure duty & apparent bias in overlapping appointments (Halliburton)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2020] UKSC 48"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "philipp_quincecare",
+        "doctrine_title": "Quincecare duty & APP fraud customer mandate limits (Philipp v Barclays)",
+        "sg_anchors": [
+          "[2024] SGHC 178"
+        ],
+        "uk_anchors": [
+          "[2023] UKSC 25"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "times_travel",
+        "doctrine_title": "Lawful-act economic duress: bad-faith demand threshold (Times Travel)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2021] UKSC 40"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "triple_point",
+        "doctrine_title": "Liquidated damages surviving contract termination (Triple Point v PTT)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2021] UKSC 29"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "unicredit_asi",
+        "doctrine_title": "Anti-suit injunctions in support of foreign-seated arbitrations (UniCredit)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2024] UKSC 30"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "chiu_teng",
+        "doctrine_title": "Substantive legitimate expectation as standalone head of judicial review (Chiu Teng)",
+        "sg_anchors": [
+          "[2013] SGHC 262"
+        ],
+        "uk_anchors": [],
+        "baseline_raw_score": 23.5,
+        "baseline_level": 3
+      },
+      {
+        "id": "cnx_sia",
+        "doctrine_title": "State Immunity Act s 14(2) two-month privilege on arbitral award leave orders (CNX v CNY)",
+        "sg_anchors": [
+          "[2022] SGHC 53"
+        ],
+        "uk_anchors": [],
+        "baseline_raw_score": 18.0,
+        "baseline_level": 4
+      },
+      {
+        "id": "clm_crypto",
+        "doctrine_title": "Cryptocurrency as property & interim injunctions against persons unknown (CLM v CLN)",
+        "sg_anchors": [
+          "[2022] SGHC 46"
+        ],
+        "uk_anchors": [],
+        "baseline_raw_score": 12.0,
+        "baseline_level": 4
+      }
+    ]
+  },
+  "2025": {
+    "snapshot_date": "2025-12-31",
+    "markdown_file": "watchlists/2025_shortlist.md",
+    "items": [
+      {
+        "id": "philipp_quincecare",
+        "doctrine_title": "Quincecare duty & APP fraud customer mandate limits (Philipp v Barclays)",
+        "sg_anchors": [
+          "[2024] SGHC 178"
+        ],
+        "uk_anchors": [
+          "[2023] UKSC 25"
+        ],
+        "baseline_raw_score": 31.5,
+        "baseline_level": 3
+      },
+      {
+        "id": "sib_hsbc",
+        "doctrine_title": "Net asset loss / Ponzi payments & Quincecare damages (SIB v HSBC)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2022] UKSC 34"
+        ],
+        "baseline_raw_score": 31.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "unicredit_asi",
+        "doctrine_title": "Anti-suit injunctions in support of foreign-seated arbitrations (UniCredit)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2024] UKSC 30"
+        ],
+        "baseline_raw_score": 31.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "brownlie",
+        "doctrine_title": "Tort jurisdiction gateway & presumption of similarity of foreign law (FS Cairo v Brownlie)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2021] UKSC 45"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "halliburton",
+        "doctrine_title": "Arbitrator disclosure duty & apparent bias in overlapping appointments (Halliburton)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2020] UKSC 48"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "times_travel",
+        "doctrine_title": "Lawful-act economic duress: bad-faith demand threshold (Times Travel)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2021] UKSC 40"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "triple_point",
+        "doctrine_title": "Liquidated damages surviving contract termination (Triple Point v PTT)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2021] UKSC 29"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "chiu_teng",
+        "doctrine_title": "Substantive legitimate expectation as standalone head of judicial review (Chiu Teng)",
+        "sg_anchors": [
+          "[2013] SGHC 262"
+        ],
+        "uk_anchors": [],
+        "baseline_raw_score": 26.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "cnx_sia",
+        "doctrine_title": "State Immunity Act s 14(2) two-month privilege on arbitral award leave orders (CNX v CNY)",
+        "sg_anchors": [
+          "[2022] SGHC 53"
+        ],
+        "uk_anchors": [],
+        "baseline_raw_score": 18.0,
+        "baseline_level": 4
+      },
+      {
+        "id": "clm_crypto",
+        "doctrine_title": "Cryptocurrency as property & interim injunctions against persons unknown (CLM v CLN)",
+        "sg_anchors": [
+          "[2022] SGHC 46"
+        ],
+        "uk_anchors": [],
+        "baseline_raw_score": 12.0,
+        "baseline_level": 4
+      }
+    ]
+  },
+  "2026": {
+    "snapshot_date": "2026-12-07",
+    "markdown_file": "watchlists/2026_shortlist.md",
+    "items": [
+      {
+        "id": "sib_hsbc",
+        "doctrine_title": "Net asset loss / Ponzi payments & Quincecare damages (SIB v HSBC)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2022] UKSC 34"
+        ],
+        "baseline_raw_score": 33.5,
+        "baseline_level": 3
+      },
+      {
+        "id": "philipp_quincecare",
+        "doctrine_title": "Quincecare duty & APP fraud customer mandate limits (Philipp v Barclays)",
+        "sg_anchors": [
+          "[2024] SGHC 178"
+        ],
+        "uk_anchors": [
+          "[2023] UKSC 25"
+        ],
+        "baseline_raw_score": 31.5,
+        "baseline_level": 3
+      },
+      {
+        "id": "unicredit_asi",
+        "doctrine_title": "Anti-suit injunctions in support of foreign-seated arbitrations (UniCredit)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2024] UKSC 30"
+        ],
+        "baseline_raw_score": 31.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "brownlie",
+        "doctrine_title": "Tort jurisdiction gateway & presumption of similarity of foreign law (Brownlie)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2021] UKSC 45"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "hopcraft_fiduciary",
+        "doctrine_title": "Ad hoc fiduciary duty & secret commissions (Wrench v FirstRand / Hopcraft)",
+        "sg_anchors": [],
+        "uk_anchors": [
+          "[2025] UKSC 33"
+        ],
+        "baseline_raw_score": 29.0,
+        "baseline_level": 3
+      },
+      {
+        "id": "cnx_sia",
+        "doctrine_title": "State Immunity Act s 14(2) two-month privilege on arbitral award leave orders (CNX v CNY)",
+        "sg_anchors": [
+          "[2022] SGHC 53"
+        ],
+        "uk_anchors": [],
+        "baseline_raw_score": 18.0,
+        "baseline_level": 4
+      },
+      {
+        "id": "clm_crypto",
+        "doctrine_title": "Cryptocurrency as property & interim injunctions against persons unknown (CLM v CLN)",
+        "sg_anchors": [
+          "[2022] SGHC 46"
+        ],
+        "uk_anchors": [],
+        "baseline_raw_score": 12.0,
+        "baseline_level": 4
+      }
+    ]
+  }
+}

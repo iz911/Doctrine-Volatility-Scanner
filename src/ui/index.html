@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Doctrine Volatility Scanner</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #F4F3EE;
+      --border: #E5E4DF;
+      --border-strong: #D4D2CB;
+      --text: #1A1A18;
+      --text-muted: #6B6A65;
+      --text-faint: #8C8A82;
+
+      --crit-text: #991B1B;
+      --crit-bg: #FEF2F2;
+      --crit-bd: #FECACA;
+
+      --warn-text: #92400E;
+      --warn-bg: #FFFBEB;
+      --warn-bd: #FDE68A;
+
+      --calm-text: #475569;
+      --calm-bg: #F4F4F0;
+      --calm-bd: #E2E2DC;
+
+      --ok-text: #166534;
+      --ok-bg: #F0FDF4;
+      --ok-bd: #BBF7D0;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 2px; }
+    a:hover { text-decoration-color: var(--text); }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .status-pill:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9CA3AF;
+    }
+    .dot.ready { background: #16A34A; }
+
+    /* Setup Popover Panel */
+    .setup-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      display: none;
+    }
+    .setup-box.open { display: block; }
+    .setup-box pre {
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .year-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .year-btn {
+      border: 0;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+    .year-btn:last-child { border-right: 0; }
+    .year-btn.active {
+      background: var(--text);
+      color: var(--surface);
+      font-weight: 600;
+    }
+
+    .search-input {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 13px;
+      width: 240px;
+      font-family: var(--sans);
+    }
+    .search-input:focus { outline: none; border-color: var(--border-strong); }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-subtle); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+    .btn-primary:hover:not(:disabled) { background: #30302C; border-color: #30302C; }
+
+    .meta-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .notice {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: none;
+    }
+    .notice.open { display: block; }
+    .notice.error { border-color: var(--crit-bd); background: var(--crit-bg); color: var(--crit-text); }
+
+    /* Minimal Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: var(--bg); }
+
+    .doc-title {
+      font-weight: 500;
+      color: var(--text);
+      display: block;
+    }
+
+    .doc-anchors {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .score-cell {
+      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-crit { color: var(--crit-text); background: var(--crit-bg); border-color: var(--crit-bd); }
+    .badge-warn { color: var(--warn-text); background: var(--warn-bg); border-color: var(--warn-bd); }
+    .badge-calm { color: var(--calm-text); background: var(--calm-bg); border-color: var(--calm-bd); }
+    .badge-ok { color: var(--ok-text); background: var(--ok-bg); border-color: var(--ok-bd); }
+
+    /* Drawer */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 26, 24, 0.22);
+      display: none;
+      z-index: 40;
+    }
+    .backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(560px, 100vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .drawer.open { display: flex; }
+
+    .drawer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 2;
+    }
+
+    .drawer-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .close-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .close-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .drawer-body {
+      padding: 18px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .kv-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mono-chip {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+
+    .note-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 13px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* Tier bars */
+    .tier-list { display: flex; flex-direction: column; gap: 8px; }
+    .tier-item { display: flex; flex-direction: column; gap: 4px; }
+    .tier-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .tier-track {
+      height: 6px;
+      background: var(--surface-subtle);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .tier-fill {
+      height: 100%;
+      background: var(--text);
+      border-radius: 3px;
+    }
+
+    /* Progressive Disclosure Details */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    summary {
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--text-muted); font-family: var(--mono); }
+    details[open] summary::after { content: "−"; }
+    details[open] summary { border-bottom: 1px solid var(--border); }
+
+    .details-body {
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cit-card {
+      border-left: 2px solid var(--border-strong);
+      padding-left: 10px;
+      font-size: 13px;
+    }
+
+    .cit-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cit-quote {
+      margin: 0;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+
+    /* Live Scan Form */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input[type="text"],
+    .field input[type="date"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .field input:focus { outline: none; border-color: var(--border-strong); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+      padding-top: 22px;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .scan-results {
+      margin-top: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .scan-results.open { display: flex; }
+
+    .result-head {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .result-score {
+      font-size: 22px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+
+    .reasons-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .reasons-list li { margin-bottom: 4px; }
+
+    .footer {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <h1>Doctrine Volatility Scanner</h1>
+        <p>Singapore Common Law &middot; Structural Citation Signals</p>
+      </div>
+      <div class="header-controls">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" id="tab-watchlists" role="tab" aria-selected="true">Watchlists</button>
+          <button class="tab-btn" id="tab-scan" role="tab" aria-selected="false">Live Scan</button>
+        </div>
+        <button class="status-pill" id="status-pill" type="button" title="View OpenCourt MCP connection settings">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Checking status…</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="setup-box" id="setup-box">
+      <div>
+        <strong>OpenCourt MCP Connection:</strong>
+        <span id="setup-detail"></span>
+      </div>
+      <pre>OPENCOURT_MCP_URL=https://opencourt.isaaclu.com/mcp
+OPENCOURT_API_KEY=&lt;your-opencourt-api-key&gt;</pre>
+    </div>
+
+    <!-- WATCHLISTS VIEW -->
+    <section id="view-watchlists">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="year-group" id="year-group"></div>
+          <input class="search-input" id="search-input" type="text" placeholder="Filter doctrines or citations…" />
+        </div>
+        <button class="btn" id="refresh-btn" type="button">Check Updates</button>
+      </div>
+
+      <div class="meta-caption" id="watchlist-caption">Loading watchlist…</div>
+      <div class="notice" id="watchlist-notice"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Doctrine</th>
+              <th>Volatility</th>
+              <th>Confidence</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="watchlist-tbody">
+            <tr><td colspan="4" style="color: var(--text-muted);">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LIVE SCAN VIEW -->
+    <section id="view-scan" style="display: none;">
+      <div class="panel">
+        <form id="scan-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="inp-sg">Singapore Anchor(s)</label>
+              <input id="inp-sg" type="text" placeholder="e.g. [2013] SGHC 262" />
+            </div>
+            <div class="field">
+              <label for="inp-uk">UK Anchor(s)</label>
+              <input id="inp-uk" type="text" placeholder="e.g. [2022] UKSC 34" />
+            </div>
+          </div>
+
+          <details id="advanced-filters">
+            <summary>Advanced Filters (optional)</summary>
+            <div class="details-body">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="inp-cutoff">Cutoff Date (exclusive)</label>
+                  <input id="inp-cutoff" type="date" />
+                </div>
+                <div class="field">
+                  <label for="inp-keywords">Doctrine Keywords (comma-separated)</label>
+                  <input id="inp-keywords" type="text" placeholder="e.g. veil, alter ego, evasion" />
+                </div>
+                <div class="field">
+                  <label for="inp-para">Anchor Paragraph Range(s)</label>
+                  <input id="inp-para" type="text" placeholder="e.g. [2013] 4 SLR 308:90-105" />
+                </div>
+                <div class="checkbox-row">
+                  <input id="inp-split" type="checkbox" />
+                  <label for="inp-split" style="margin:0; cursor:pointer;">Competing local SG split exists</label>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="form-actions">
+            <span style="font-size: 12px; color: var(--text-muted);" id="scan-endpoint-hint">Queries remote Azure OpenCourt MCP</span>
+            <button class="btn btn-primary" id="run-scan-btn" type="submit">Run Assessment</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="notice" id="scan-notice" style="margin-top: 14px;"></div>
+
+      <div class="scan-results" id="scan-results"></div>
+    </section>
+
+    <footer class="footer">
+      <span>Copyright &copy; 2026 Isaac Lu &middot; Apache License 2.0</span>
+      <span>Remote MCP: opencourt.isaaclu.com</span>
+    </footer>
+  </div>
+
+  <!-- SLIDE-OVER DETAIL DRAWER -->
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawer-title"></h2>
+        <div class="kv-row" id="drawer-anchors" style="margin-top: 6px;"></div>
+      </div>
+      <button class="close-btn" id="drawer-close" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <script>
+    const state = {
+      status: { mcp_url: "https://opencourt.isaaclu.com/mcp", api_key_configured: false, years: ["2026", "2025", "2024"] },
+      watchlists: {},
+      activeYear: "2026",
+      search: "",
+      liveUpdatesByYear: {},
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(url) {
+      if (typeof url !== "string") return null;
+      const trimmed = url.trim();
+      return trimmed.startsWith("https://") || trimmed.startsWith("http://") ? trimmed : null;
+    }
+
+    function levelBadgeClass(level) {
+      if (level <= 2) return "badge-crit";
+      if (level === 3) return "badge-warn";
+      return "badge-calm";
+    }
+
+    function confidenceBadge(level) {
+      const l = String(level || "unverified").toLowerCase();
+      if (l === "high") return '<span class="badge badge-ok">High</span>';
+      if (l === "medium") return '<span class="badge badge-warn">Medium</span>';
+      if (l === "low") return '<span class="badge badge-calm">Low</span>';
+      return '<span class="badge badge-calm">Unverified</span>';
+    }
+
+    function statusBadge(item, liveResult) {
+      if (liveResult) {
+        if (liveResult.new_sgca_count > 0) {
+          return `<span class="badge badge-crit">Red Alert (${liveResult.new_sgca_count} SGCA)</span>`;
+        }
+        if (liveResult.new_lower_count > 0) {
+          return `<span class="badge badge-warn">Yellow Alert (${liveResult.new_lower_count} Lower)</span>`;
+        }
+        return '<span class="badge badge-ok">No Change</span>';
+      }
+      const st = String(item.outcome?.status || "OPEN").toUpperCase();
+      if (st.includes("SGCA")) return '<span class="badge badge-crit">New SGCA</span>';
+      if (st.includes("LOWER-COURT")) return '<span class="badge badge-warn">Lower Court</span>';
+      if (st.includes("NO NEW")) return '<span class="badge badge-calm">No New Citations</span>';
+      return '<span class="badge badge-calm">Open</span>';
+    }
+
+    function renderStatus() {
+      const ready = Boolean(state.status.api_key_configured);
+      $("status-dot").className = ready ? "dot ready" : "dot";
+      $("status-text").textContent = ready ? "Azure MCP Ready" : "Offline View · No API Key";
+      $("setup-detail").textContent = ready
+        ? `Connected to ${state.status.mcp_url} with OPENCOURT_API_KEY configured.`
+        : `Offline watchlist browsing works with zero setup. To enable Live Scan and Check Updates, add OPENCOURT_API_KEY to .env in the repository root:`;
+    }
+
+    function renderYears() {
+      const years = state.status.years || Object.keys(state.watchlists).sort().reverse();
+      $("year-group").innerHTML = years
+        .map((y) => `<button type="button" class="year-btn ${y === state.activeYear ? "active" : ""}" data-year="${esc(y)}">${esc(y)}</button>`)
+        .join("");
+
+      $("year-group").querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeYear = btn.dataset.year;
+          $("watchlist-notice").className = "notice";
+          renderYears();
+          renderTable();
+        });
+      });
+    }
+
+    function renderTable() {
+      const block = state.watchlists[state.activeYear];
+      if (!block) return;
+
+      const q = state.search.trim().toLowerCase();
+      const liveMap = {};
+      (state.liveUpdatesByYear[state.activeYear]?.results || []).forEach((r) => {
+        liveMap[r.id] = r;
+      });
+
+      const items = block.items.filter((item) => {
+        if (!q) return true;
+        const hay = [
+          item.doctrine_title,
+          item.id,
+          ...(item.sg_anchors || []),
+          ...(item.uk_anchors || []),
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      $("watchlist-caption").textContent =
+        `${block.items.length} doctrines · Frozen < ${block.snapshot_date} · Click any row for breakdown & citations`;
+
+      if (!items.length) {
+        $("watchlist-tbody").innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No matching doctrines.</td></tr>';
+        return;
+      }
+
+      $("watchlist-tbody").innerHTML = items
+        .map((item) => {
+          const anchors = [...(item.sg_anchors || []), ...(item.uk_anchors || [])].join(", ") || "—";
+          const conf = item.attribution_confidence?.confidence_level || "unverified";
+          return `
+            <tr data-id="${esc(item.id)}">
+              <td>
+                <span class="doc-title">${esc(item.doctrine_title)}</span>
+                <span class="doc-anchors">${esc(anchors)}</span>
+              </td>
+              <td class="score-cell">
+                ${Number(item.baseline_raw_score).toFixed(1)}
+                <span class="badge ${levelBadgeClass(item.baseline_level)}" style="margin-left: 6px;">L${esc(item.baseline_level)}</span>
+              </td>
+              <td>${confidenceBadge(conf)}</td>
+              <td>${statusBadge(item, liveMap[item.id])}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      $("watchlist-tbody").querySelectorAll("tr[data-id]").forEach((row) => {
+        row.addEventListener("click", () => {
+          const item = block.items.find((x) => x.id === row.dataset.id);
+          if (item) openDrawer(item, block.snapshot_date, liveMap[item.id]);
+        });
+      });
+    }
+
+    function renderCitationCard(c) {
+      const href = safeUrl(c.url || c.canonical_url);
+      const citName = c.neutral_citation || "Citation";
+      const linkHtml = href
+        ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer"><strong>${esc(citName)}</strong></a>`
+        : `<strong>${esc(citName)}</strong>`;
+      const cleanPara = c.para ? String(c.para).replace(/^\[|\]$/g, "") : "";
+      const para = cleanPara ? `at [${esc(cleanPara)}]` : "";
+      const dateStr = c.date || c.decision_date || "";
+      const court = c.court || c.court_code || "";
+      const fiveTag = c.five_judge || c.is_five_judge_coram ? '<span class="badge badge-crit">5J SGCA</span>' : "";
+      const quote = c.quote || c.context || c.verbatim_context || "";
+      return `
+        <div class="cit-card">
+          <div class="cit-meta">
+            ${linkHtml}
+            <span>${para}</span>
+            <span>${esc(dateStr)}</span>
+            <span class="mono-chip">${esc(court)}</span>
+            ${fiveTag}
+          </div>
+          ${quote ? `<p class="cit-quote">“${esc(quote)}”</p>` : ""}
+        </div>
+      `;
+    }
+
+    function renderTierBars(tb) {
+      const t1 = Number(tb.explicit_doubt || 0) + Number(tb.uk_shock || 0);
+      const t2 = Number(tb.soft_hesitation || 0) + Number(tb.distinguish || 0);
+      const t3 = Number(tb.hierarchy || 0) + Number(tb.apex || 0);
+      const tiers = [
+        { label: "Tier 1 · Explicit Doubt & UK Shock", pts: t1, max: 50 },
+        { label: "Tier 2 · Hesitation & Confinement", pts: t2, max: 30 },
+        { label: "Tier 3 · Hierarchy Ceiling & Apex Attention", pts: t3, max: 20 },
+      ];
+      return `
+        <div class="tier-list">
+          ${tiers
+            .map((t) => {
+              const pct = Math.min(100, Math.round((t.pts / t.max) * 100));
+              return `
+                <div class="tier-item">
+                  <div class="tier-head">
+                    <span>${esc(t.label)}</span>
+                    <span style="font-family: var(--mono);">${t.pts.toFixed(1)} / ${t.max}</span>
+                  </div>
+                  <div class="tier-track"><div class="tier-fill" style="width:${pct}%"></div></div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    function openDrawer(item, snapshotDate, liveResult) {
+      $("drawer-title").textContent = item.doctrine_title;
+      const anchors = [
+        ...(item.sg_anchors || []).map((a) => `<span class="mono-chip">SG ${esc(a)}</span>`),
+        ...(item.uk_anchors || []).map((a) => `<span class="mono-chip">UK ${esc(a)}</span>`),
+        `<span class="badge ${levelBadgeClass(item.baseline_level)}">Level ${esc(item.baseline_level)} &middot; ${Number(item.baseline_raw_score).toFixed(1)}</span>`,
+        confidenceBadge(item.attribution_confidence?.confidence_level),
+      ];
+      $("drawer-anchors").innerHTML = anchors.join(" ");
+
+      const signalsCount = (item.signals || []).reduce((acc, s) => acc + (s.citations?.length || 0), 0);
+      const signalsHtml = (item.signals || [])
+        .map((sig) => {
+          const cits = (sig.citations || []).map(renderCitationCard).join("");
+          return `
+            <div>
+              <div style="font-size:12px; font-weight:600; margin-bottom:6px;">${esc(sig.label)} (${esc(sig.points)})</div>
+              ${sig.summary ? `<div style="font-size:12.5px; color:var(--text-muted); margin-bottom:6px;">${esc(String(sig.summary).replace(/`/g, ""))}</div>` : ""}
+              <div style="display:flex; flex-direction:column; gap:10px;">${cits}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const subseq = item.outcome?.subsequent_citations || [];
+      const hasOutcome = Boolean(item.outcome?.forward_window || subseq.length || (liveResult && liveResult.new_citations?.length));
+      const outcomeCits = liveResult?.new_citations?.length ? liveResult.new_citations : subseq;
+      const outcomeHtml = hasOutcome
+        ? `
+          <details>
+            <summary>Subsequent Activity &amp; Outcome (${outcomeCits.length})</summary>
+            <div class="details-body">
+              <div style="font-size:12.5px; color:var(--text-muted);">
+                <strong>Status:</strong> ${esc(liveResult ? liveResult.badge : item.outcome.status)}
+                ${item.outcome?.resolving_case ? ` &middot; <strong>Resolving Case:</strong> ${esc(String(item.outcome.resolving_case).replace(/`/g, ""))}` : ""}
+              </div>
+              ${item.outcome?.outcome_notes ? `<div style="font-size:12.5px;">${esc(String(item.outcome.outcome_notes).replace(/`/g, ""))}</div>` : ""}
+              ${outcomeCits.map(renderCitationCard).join("")}
+            </div>
+          </details>
+        `
+        : "";
+
+      $("drawer-body").innerHTML = `
+        <div style="font-size:12px; color:var(--text-muted);">Snapshot cutoff &lt; ${esc(snapshotDate)}</div>
+
+        ${item.assessment_note ? `<div class="note-box">${esc(item.assessment_note)}</div>` : ""}
+
+        <div>
+          <div class="section-label">Tier Score Breakdown</div>
+          ${renderTierBars(item.tier_breakdown || {})}
+        </div>
+
+        ${
+          item.attribution_confidence?.note
+            ? `<div style="font-size:12.5px; color:var(--text-muted);"><strong>Attribution Confidence:</strong> ${esc(item.attribution_confidence.note)}</div>`
+            : ""
+        }
+
+        <details>
+          <summary>Triggering Signals &amp; Verbatim Citations (${signalsCount})</summary>
+          <div class="details-body">${signalsHtml || '<span style="color:var(--text-muted);">No verbatim snippets recorded.</span>'}</div>
+        </details>
+
+        ${outcomeHtml}
+
+        <div style="display:flex; justify-content:flex-end; padding-top:6px;">
+          <button type="button" class="btn" id="drawer-live-btn">Open in Live Scan</button>
+        </div>
+      `;
+
+      $("drawer-live-btn").addEventListener("click", () => {
+        $("inp-sg").value = (item.sg_anchors || []).join(", ");
+        $("inp-uk").value = (item.uk_anchors || []).join(", ");
+        closeDrawer();
+        switchTab("scan");
+      });
+
+      $("backdrop").className = "backdrop open";
+      $("drawer").className = "drawer open";
+      $("drawer").setAttribute("aria-hidden", "false");
+    }
+
+    function closeDrawer() {
+      $("backdrop").className = "backdrop";
+      $("drawer").className = "drawer";
+      $("drawer").setAttribute("aria-hidden", "true");
+    }
+
+    function switchTab(tab) {
+      const isWatch = tab === "watchlists";
+      $("view-watchlists").style.display = isWatch ? "block" : "none";
+      $("view-scan").style.display = isWatch ? "none" : "block";
+      $("tab-watchlists").className = isWatch ? "tab-btn active" : "tab-btn";
+      $("tab-scan").className = isWatch ? "tab-btn" : "tab-btn active";
+      $("tab-watchlists").setAttribute("aria-selected", isWatch ? "true" : "false");
+      $("tab-scan").setAttribute("aria-selected", isWatch ? "false" : "true");
+    }
+
+    function renderScanResult(data) {
+      const score = data.score || {};
+      const bd = score.breakdown || {};
+      const conf = data.attribution_confidence || {};
+      const reasons = data.explainability?.summary_reasons || [];
+      const evidenceByMetric = data.explainability?.evidence_by_metric || {};
+      const filteredOff = conf.filtered_off_doctrine_citations || [];
+
+      const evCards = [];
+      Object.entries(evidenceByMetric).forEach(([metric, group]) => {
+        (group.citations || []).forEach((c) => {
+          evCards.push({ metric, ...c });
+        });
+      });
+
+      const tb = {
+        explicit_doubt: bd.tier1_explicit_doubt_pts || 0,
+        uk_shock: bd.tier1_uk_shock_pts || 0,
+        soft_hesitation: bd.tier2_soft_hesitation_pts || 0,
+        distinguish: bd.tier2_distinguish_pts || 0,
+        hierarchy: bd.tier3_hierarchy_pts || 0,
+        apex: bd.tier3_apex_pts || 0,
+      };
+
+      $("scan-results").innerHTML = `
+        <div class="result-head">
+          <div>
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:2px;">${esc(score.volatility_label || "Assessment")}</div>
+            <div class="result-score">${Number(score.raw_score || 0).toFixed(1)} <span style="font-size:13px; color:var(--text-muted); font-weight:400;">/ 100</span></div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge ${levelBadgeClass(score.volatility_level || 5)}">Level ${esc(score.volatility_level || "?")}</span>
+            ${confidenceBadge(conf.confidence_level)}
+          </div>
+        </div>
+
+        <div class="panel" style="padding:16px 18px;">
+          <div class="section-label">Key Findings</div>
+          <ul class="reasons-list">
+            ${reasons.length ? reasons.map((r) => `<li>${esc(r)}</li>`).join("") : "<li>No volatility triggers observed.</li>"}
+          </ul>
+          ${conf.note ? `<div style="margin-top:10px; font-size:12.5px; color:var(--text-muted);">${esc(conf.note)}</div>` : ""}
+        </div>
+
+        <details>
+          <summary>Tier Score Breakdown</summary>
+          <div class="details-body">${renderTierBars(tb)}</div>
+        </details>
+
+        <details>
+          <summary>Verbatim Evidence (${evCards.length})</summary>
+          <div class="details-body">
+            ${evCards.length ? evCards.map(renderCitationCard).join("") : '<span style="color:var(--text-muted);">No verbatim trigger spans returned.</span>'}
+          </div>
+        </details>
+
+        ${
+          filteredOff.length
+            ? `<details>
+                <summary>Filtered Off-Doctrine Citations (${filteredOff.length})</summary>
+                <div class="details-body">${filteredOff.map(renderCitationCard).join("")}</div>
+              </details>`
+            : ""
+        }
+
+        <details>
+          <summary>Raw JSON</summary>
+          <div class="details-body">
+            <pre style="margin:0; font-family:var(--mono); font-size:11.5px; overflow:auto; max-height:320px;">${esc(JSON.stringify(data, null, 2))}</pre>
+          </div>
+        </details>
+      `;
+      $("scan-results").className = "scan-results open";
+    }
+
+    async function init() {
+      $("tab-watchlists").addEventListener("click", () => switchTab("watchlists"));
+      $("tab-scan").addEventListener("click", () => switchTab("scan"));
+      $("status-pill").addEventListener("click", () => $("setup-box").classList.toggle("open"));
+      $("drawer-close").addEventListener("click", closeDrawer);
+      $("backdrop").addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+      $("search-input").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderTable();
+      });
+
+      $("refresh-btn").addEventListener("click", async () => {
+        const notice = $("watchlist-notice");
+        notice.className = "notice";
+        const btn = $("refresh-btn");
+        btn.disabled = true;
+        btn.textContent = "Checking…";
+        try {
+          const resp = await fetch("/api/check-watchlist", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ year: state.activeYear }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            notice.textContent = data.error || "Unable to check updates.";
+            notice.className = "notice open error";
+          } else {
+            state.liveUpdatesByYear[state.activeYear] = data;
+            notice.textContent = `Checked ${state.activeYear} watchlist against ${state.status.mcp_url}.`;
+            notice.className = "notice open";
+            renderTable();
+          }
+        } catch (err) {
+          notice.textContent = `Request failed: ${err.message}`;
+          notice.className = "notice open error";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Check Updates";
+        }
+      });
+
+      $("scan-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const notice = $("scan-notice");
+        notice.className = "notice";
+        const btn = $("run-scan-btn");
+        btn.disabled = true;
+        btn.textContent = "Scanning…";
+
+        const splitList = (val) => val.split(",").map((s) => s.trim()).filter(Boolean);
+        const payload = {
+          sg_anchors: splitList($("inp-sg").value),
+          uk_anchors: splitList($("inp-uk").value),
+          cutoff_date: $("inp-cutoff").value || null,
+          doctrine_keywords: splitList($("inp-keywords").value),
+          anchor_para_ranges: $("inp-para").value.trim() || null,
+          has_local_split: $("inp-split").checked,
+        };
+
+        try {
+          const resp = await fetch("/api/assess", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            notice.textContent = data.error || "Assessment failed.";
+            notice.className = "notice open error";
+          } else {
+            renderScanResult(data);
+          }
+        } catch (err) {
+          notice.textContent = `Request failed: ${err.message}`;
+          notice.className = "notice open error";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Run Assessment";
+        }
+      });
+
+      const [statusRes, watchRes] = await Promise.all([
+        fetch("/api/status").then((r) => r.json()),
+        fetch("/api/watchlists").then((r) => r.json()),
+      ]);
+      state.status = statusRes;
+      state.watchlists = watchRes;
+      if (state.status.years?.length && !state.watchlists[state.activeYear]) {
+        state.activeYear = state.status.years[0];
+      }
+      renderStatus();
+      renderYears();
+      renderTable();
+    }
+
+    init();
+  </script>
+</body>
+</html>
